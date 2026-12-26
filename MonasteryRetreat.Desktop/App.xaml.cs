@@ -65,6 +65,9 @@ public partial class App : System.Windows.Application
             var libraryPage = new LibraryPage(
                 new LibraryService(db));
 
+            var loansPage = new LoansPage(
+                new LoanService(db));
+
             // Load governorates from SQLite.
             await newReservationPage.LoadGovernoratesAsync(db);
 
@@ -77,7 +80,8 @@ public partial class App : System.Windows.Application
                 speakersPage,
                 mealsPage,
                 programPage,
-                libraryPage);
+                libraryPage,
+                loansPage);
 
             window.Closed += (_, _) => db.Dispose();
 

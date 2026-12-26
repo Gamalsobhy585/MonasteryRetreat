@@ -12,6 +12,13 @@ public interface ILibraryService
         long? bookId, BookInput input,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<AuthorRow>> ListAuthorsAsync(
+        CancellationToken cancellationToken = default);
+
+    Task AddAuthorAsync(
+        string? name,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<BookCategoryRow>> ListCategoriesAsync(
         CancellationToken cancellationToken = default);
 

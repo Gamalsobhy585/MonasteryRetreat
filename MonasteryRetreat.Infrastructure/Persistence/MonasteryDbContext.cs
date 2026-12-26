@@ -41,6 +41,8 @@ public class MonasteryDbContext : DbContext
 
 
 
+    public DbSet<Author> Authors => Set<Author>();
+    public DbSet<BookLoan> BookLoans => Set<BookLoan>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<BookCategory> BookCategories => Set<BookCategory>();
 

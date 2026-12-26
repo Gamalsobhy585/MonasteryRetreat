@@ -72,12 +72,12 @@
                                         Background="{StaticResource LightBrown}"
                                         Foreground="White" BorderThickness="0"
                                         Click="Refresh_Click"/>
-                                <TextBlock Text="جدول توزيع المتكلمين"
+                                <TextBlock Text="المتكلمون: آخر أسبوعين والأيام القادمة"
                                            Style="{StaticResource SectionTitle}"/>
                             </DockPanel>
                         </Border>
                         <TextBlock x:Name="EmptyText"
-                                   Text="لا توجد توزيعات مسجلة بعد."
+                                   Text="لا توجد توزيعات في آخر أسبوعين أو الأيام القادمة."
                                    Margin="20,15" Foreground="#6E655B"
                                    Visibility="Collapsed"/>
                         <DataGrid x:Name="SpeakersGrid" Margin="18,14,18,20"
