@@ -15,6 +15,23 @@ public sealed record BookCategoryRow(long Id, string Name);
 
 public sealed record AuthorRow(long Id, string Name);
 
+public sealed record BookFilter(
+    string? Code = null,
+    string? Name = null,
+    long? AuthorId = null,
+    long? CategoryId = null)
+{
+    public bool IsEmpty =>
+        string.IsNullOrWhiteSpace(Code) && string.IsNullOrWhiteSpace(Name) &&
+        AuthorId is null && CategoryId is null;
+}
+
+public sealed record BookPage(IReadOnlyList<BookRow> Rows, int TotalCount, int Page)
+{
+    public const int Size = 30;
+    public int PageCount => Math.Max(1, (TotalCount + Size - 1) / Size);
+}
+
 public sealed record BookInput(
     string? Code,
     string? Name,

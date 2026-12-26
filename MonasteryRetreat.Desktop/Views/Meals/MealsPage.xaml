@@ -103,8 +103,16 @@
                                            Style="{StaticResource SectionTitle}"/>
                             </DockPanel>
                         </Border>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                            <Button Content="الشهر السابق" Width="120" Height="34" Click="PreviousMonth_Click"
+                                    Background="{StaticResource Brown}" Foreground="White" BorderThickness="0"/>
+                            <TextBlock x:Name="MonthText" Width="200" TextAlignment="Center"
+                                       VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
+                            <Button Content="الشهر التالي" Width="120" Height="34" Click="NextMonth_Click"
+                                    Background="{StaticResource Brown}" Foreground="White" BorderThickness="0"/>
+                        </StackPanel>
                         <TextBlock x:Name="EmptyText"
-                                   Text="لم يتم تسجيل وجبات بعد."
+                                   Text="لا توجد وجبات مسجلة في هذا الشهر."
                                    Margin="20,15"
                                    Visibility="Collapsed"
                                    Foreground="#6E655B"/>

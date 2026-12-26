@@ -14,24 +14,42 @@ public sealed class LibraryService : ILibraryService
         _context = context;
     }
 
-    public async Task<IReadOnlyList<BookRow>> ListBooksAsync(
-        string? codeSearch = null,
+    public async Task<BookPage> SearchBooksAsync(
+        BookFilter filter, int page = 1,
         CancellationToken cancellationToken = default)
     {
+        if (filter.IsEmpty)
+            return new BookPage(Array.Empty<BookRow>(), 0, 1);
+
         var query = _context.Books.AsNoTracking();
 
-        var search = (codeSearch ?? string.Empty).Trim();
-        if (search.Length > 0)
-            query = query.Where(x => x.Code.Contains(search));
+        var code = (filter.Code ?? string.Empty).Trim();
+        if (code.Length > 0)
+            query = query.Where(x => x.Code.Contains(code));
+
+        var name = (filter.Name ?? string.Empty).Trim();
+        if (name.Length > 0)
+            query = query.Where(x => x.Name.Contains(name));
+
+        if (filter.AuthorId is long authorId)
+            query = query.Where(x => x.AuthorId == authorId);
+
+        if (filter.CategoryId is long categoryId)
+            query = query.Where(x => x.CategoryLinks.Any(l => l.CategoryId == categoryId));
+
+        var total = await query.CountAsync(cancellationToken);
+        page = Math.Clamp(page, 1, new BookPage(Array.Empty<BookRow>(), total, 1).PageCount);
 
         var books = await query
             .Include(x => x.Author)
             .Include(x => x.CategoryLinks)
             .ThenInclude(x => x.Category)
             .OrderBy(x => x.Code)
+            .Skip((page - 1) * BookPage.Size)
+            .Take(BookPage.Size)
             .ToListAsync(cancellationToken);
 
-        return books.Select(x => new BookRow
+        var rows = books.Select(x => new BookRow
         {
             Id = x.Id,
             Code = x.Code,
@@ -42,6 +60,8 @@ public sealed class LibraryService : ILibraryService
             CategoryNames = string.Join("، ",
                 x.CategoryLinks.OrderBy(l => l.CategoryId).Select(l => l.Category.Name))
         }).ToList();
+
+        return new BookPage(rows, total, page);
     }
 
     public async Task SaveBookAsync(

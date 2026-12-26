@@ -16,6 +16,8 @@ public partial class LibraryPage : UserControl
     private readonly ILibraryService _service;
     private List<CategoryChoice> _choices = new();
     private long? _editingId;
+    private int _page = 1;
+    private bool _refreshingFilters;
 
     // The database context is shared, so calls must run one at a time.
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -52,8 +54,14 @@ public partial class LibraryPage : UserControl
     private async Task LoadAuthorsAsync()
     {
         var selected = AuthorBox.SelectedValue;
-        AuthorBox.ItemsSource = await _service.ListAuthorsAsync();
+        var filtered = AuthorFilter.SelectedValue;
+        var authors = await _service.ListAuthorsAsync();
+        _refreshingFilters = true;
+        AuthorBox.ItemsSource = authors;
         AuthorBox.SelectedValue = selected;
+        AuthorFilter.ItemsSource = authors;
+        AuthorFilter.SelectedValue = filtered;
+        _refreshingFilters = false;
     }
 
     private async Task LoadCategoriesAsync()
@@ -69,13 +77,32 @@ public partial class LibraryPage : UserControl
             })
             .ToList();
         CategoriesList.ItemsSource = _choices;
+
+        var filtered = CategoryFilter.SelectedValue;
+        _refreshingFilters = true;
+        CategoryFilter.ItemsSource = categories;
+        CategoryFilter.SelectedValue = filtered;
+        _refreshingFilters = false;
     }
 
     private async Task LoadBooksAsync()
     {
-        var books = await _service.ListBooksAsync(SearchBox.Text);
-        BooksGrid.ItemsSource = books;
-        EmptyText.Visibility = books.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var filter = new BookFilter(
+            SearchBox.Text,
+            NameSearchBox.Text,
+            AuthorFilter.SelectedValue as long?,
+            CategoryFilter.SelectedValue as long?);
+        var result = await _service.SearchBooksAsync(filter, _page);
+        _page = result.Page;
+
+        BooksGrid.ItemsSource = result.Rows;
+        EmptyText.Text = filter.IsEmpty
+            ? "ابحث بالكود أو الاسم أو المؤلف أو التصنيف لعرض الكتب."
+            : "لا توجد كتب مطابقة.";
+        EmptyText.Visibility = result.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        PageText.Text = $"صفحة {result.Page} من {result.PageCount} ({result.TotalCount} كتاب)";
+        PreviousButton.IsEnabled = result.Page > 1;
+        NextButton.IsEnabled = result.Page < result.PageCount;
     }
 
     private void ShowForm(BookRow? book)
@@ -138,6 +165,30 @@ public partial class LibraryPage : UserControl
         });
     }
 
-    private async void Search_Changed(object sender, TextChangedEventArgs e)
-        => await RunAsync(LoadBooksAsync);
+    private async void Filter_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_refreshingFilters) return;
+        _page = 1;
+        await RunAsync(LoadBooksAsync);
+    }
+
+    private void ClearFilters_Click(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Clear();
+        NameSearchBox.Clear();
+        AuthorFilter.SelectedIndex = -1;
+        CategoryFilter.SelectedIndex = -1;
+    }
+
+    private async void Previous_Click(object sender, RoutedEventArgs e)
+    {
+        _page--;
+        await RunAsync(LoadBooksAsync);
+    }
+
+    private async void Next_Click(object sender, RoutedEventArgs e)
+    {
+        _page++;
+        await RunAsync(LoadBooksAsync);
+    }
 }

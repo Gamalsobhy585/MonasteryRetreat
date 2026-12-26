@@ -15,7 +15,11 @@ public partial class LoansPage : UserControl
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
         InitializeComponent();
-        Loaded += async (_, _) => await RunAsync(LoadLoansAsync);
+        Loaded += async (_, _) => await RunAsync(async () =>
+        {
+            await LoadGuestsAsync();
+            await LoadLoansAsync();
+        });
     }
 
     private async Task RunAsync(Func<Task> action)
@@ -43,12 +47,17 @@ public partial class LoansPage : UserControl
     }
 
     private async void GuestSearch_Changed(object sender, TextChangedEventArgs e)
-        => await RunAsync(async () =>
-        {
-            var guests = await _service.FindGuestsAsync(GuestSearchBox.Text);
-            GuestBox.ItemsSource = guests;
-            GuestBox.SelectedIndex = guests.Count > 0 ? 0 : -1;
-        });
+        => await RunAsync(LoadGuestsAsync);
+
+    private async Task LoadGuestsAsync()
+    {
+        var guests = await _service.FindGuestsAsync(GuestSearchBox.Text);
+        GuestBox.ItemsSource = guests;
+
+        // Select automatically only after a search, to avoid picking a wrong guest.
+        GuestBox.SelectedIndex =
+            GuestSearchBox.Text.Trim().Length > 0 && guests.Count > 0 ? 0 : -1;
+    }
 
     private async void Borrow_Click(object sender, RoutedEventArgs e)
     {

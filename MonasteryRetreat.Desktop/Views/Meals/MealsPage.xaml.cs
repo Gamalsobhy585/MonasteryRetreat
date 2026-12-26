@@ -11,6 +11,8 @@ public partial class MealsPage : UserControl
     private bool _refreshQueued;
     private IReadOnlyList<DailyMealMenuRow> _menus = Array.Empty<DailyMealMenuRow>();
 
+    private DateTime _month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+
     public MealsPage(IDailyMealMenuService service)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
@@ -32,6 +34,30 @@ public partial class MealsPage : UserControl
         DinnerBox.Text = menu?.Dinner ?? string.Empty;
     }
 
+    private void ShowMonth()
+    {
+        var rows = _menus
+            .Where(x => x.MenuDate.Year == _month.Year && x.MenuDate.Month == _month.Month)
+            .ToList();
+        MealsGrid.ItemsSource = rows;
+        MonthText.Text = _month.ToString("MMMM yyyy",
+            System.Globalization.CultureInfo.GetCultureInfo("ar-EG"));
+        EmptyText.Visibility = rows.Count == 0
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void PreviousMonth_Click(object sender, RoutedEventArgs e)
+    {
+        _month = _month.AddMonths(-1);
+        ShowMonth();
+    }
+
+    private void NextMonth_Click(object sender, RoutedEventArgs e)
+    {
+        _month = _month.AddMonths(1);
+        ShowMonth();
+    }
+
     private async Task RefreshAsync()
     {
         if (_isRefreshing)
@@ -47,9 +73,7 @@ public partial class MealsPage : UserControl
             {
                 _refreshQueued = false;
                 _menus = await _service.ListAsync();
-                MealsGrid.ItemsSource = _menus;
-                EmptyText.Visibility = _menus.Count == 0
-                    ? Visibility.Visible : Visibility.Collapsed;
+                ShowMonth();
             }
             while (_refreshQueued);
         }
@@ -67,6 +91,8 @@ public partial class MealsPage : UserControl
     private async void MenuDateChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded) return;
+        if (MenuDatePicker.SelectedDate is DateTime selected)
+            _month = new DateTime(selected.Year, selected.Month, 1);
         await RefreshAsync();
         if (MenuDatePicker.SelectedDate is DateTime date)
             LoadDate(DateOnly.FromDateTime(date));

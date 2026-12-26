@@ -2,9 +2,9 @@ namespace MonasteryRetreat.Application.Library;
 
 public interface ILibraryService
 {
-    /// <summary>All books, or only those whose code contains the search text.</summary>
-    Task<IReadOnlyList<BookRow>> ListBooksAsync(
-        string? codeSearch = null,
+    /// <summary>One page of matching books. Returns nothing when the filter is empty.</summary>
+    Task<BookPage> SearchBooksAsync(
+        BookFilter filter, int page = 1,
         CancellationToken cancellationToken = default);
 
     /// <summary>Adds a book when bookId is null, otherwise edits it.</summary>

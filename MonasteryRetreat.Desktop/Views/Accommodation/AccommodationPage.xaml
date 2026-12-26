@@ -14,7 +14,7 @@
             <Setter Property="Background" Value="{StaticResource Brown}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.80"/></Trigger></Style.Triggers>
+            <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}"/>
         </Style>
     </UserControl.Resources>
 

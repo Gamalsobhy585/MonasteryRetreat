@@ -49,13 +49,35 @@
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushCustom}"/>
         </Style>
 
+        <!-- Buttons keep their own color on hover; hover and focus both show a gold border. -->
+        <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
+            <Grid>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4"/>
+                <Border x:Name="Ring" BorderBrush="Transparent" BorderThickness="2" CornerRadius="4"/>
+                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
         <!-- Default hover feedback preserves each button's semantic/background color. -->
         <Style TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}"/>
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.84"/>
-                </Trigger>
                 <Trigger Property="IsPressed" Value="True">
                     <Setter Property="Opacity" Value="0.72"/>
                 </Trigger>
@@ -79,7 +101,11 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="NavBorder" Property="Background"
-                                        Value="{StaticResource SidebarNavHoverBrush}"/>
+                                        Value="{StaticResource GoldBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background"
+                                        Value="{StaticResource GoldBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="NavBorder" Property="Opacity" Value="0.8"/>
@@ -91,6 +117,7 @@
         </Style>
 
         <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}"/>
             <Setter Property="Height" Value="52"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -100,7 +127,6 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Margin" Value="5"/>
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.84"/></Trigger>
                 <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.72"/></Trigger>
             </Style.Triggers>
         </Style>
