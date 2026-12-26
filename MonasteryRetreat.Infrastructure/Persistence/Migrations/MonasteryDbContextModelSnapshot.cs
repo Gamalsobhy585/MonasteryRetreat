@@ -126,6 +126,43 @@ namespace MonasteryRetreat.Infrastructure.Persistence.Migrations
                     b.ToTable("book_category_links", (string)null);
                 });
 
+            modelBuilder.Entity("MonasteryRetreat.Domain.Entities.BookLoan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<long>("BookId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("book_id");
+
+                    b.Property<DateTime>("BorrowedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("borrowed_at");
+
+                    b.Property<long>("GuestId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("guest_id");
+
+                    b.Property<DateTime?>("ReturnedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("returned_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_book_loans");
+
+                    b.HasIndex("BookId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_book_loans_book_id")
+                        .HasFilter("returned_at IS NULL");
+
+                    b.HasIndex("GuestId")
+                        .HasDatabaseName("ix_book_loans_guest_id");
+
+                    b.ToTable("book_loans", (string)null);
+                });
+
             modelBuilder.Entity("MonasteryRetreat.Domain.Entities.AppSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -982,6 +1019,27 @@ namespace MonasteryRetreat.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MonasteryRetreat.Domain.Entities.Book", b =>
                 {
                     b.Navigation("CategoryLinks");
+                });
+
+            modelBuilder.Entity("MonasteryRetreat.Domain.Entities.BookLoan", b =>
+                {
+                    b.HasOne("MonasteryRetreat.Domain.Entities.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_book_loans_books_book_id");
+
+                    b.HasOne("MonasteryRetreat.Domain.Entities.Guest", "Guest")
+                        .WithMany()
+                        .HasForeignKey("GuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_book_loans_guests_guest_id");
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Guest");
                 });
 #pragma warning restore 612, 618
         }

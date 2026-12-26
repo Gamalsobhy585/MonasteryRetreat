@@ -17,7 +17,12 @@ public sealed class SpeakerAssignmentService : ISpeakerAssignmentService
     public async Task<IReadOnlyList<SpeakerAssignmentRow>> ListAsync(
         CancellationToken cancellationToken = default)
     {
+        // Today and the 13 days before it, plus upcoming days.
+        // Older rows stay in the database but are not listed.
+        var from = DateOnly.FromDateTime(DateTime.Today).AddDays(-13);
+
         return await _context.SpeakerAssignments.AsNoTracking()
+            .Where(x => x.SpeakingDate >= from)
             .OrderBy(x => x.SpeakingDate)
             .Select(x => new SpeakerAssignmentRow
             {

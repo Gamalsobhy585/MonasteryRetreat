@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     private readonly MealsPage _mealsPage;
     private readonly RetreatProgramPage _programPage;
     private readonly LibraryPage _libraryPage;
+    private readonly LoansPage _loansPage;
 
     public MainWindow(
         NewReservationPage newReservationPage,
@@ -43,7 +44,8 @@ public partial class MainWindow : Window
         SpeakerDistributionPage speakersPage,
         MealsPage mealsPage,
         RetreatProgramPage programPage,
-        LibraryPage libraryPage)
+        LibraryPage libraryPage,
+        LoansPage loansPage)
     {
         _newReservationPage = newReservationPage;
         _reservationsPage = reservationsPage;
@@ -54,6 +56,7 @@ public partial class MainWindow : Window
         _mealsPage = mealsPage;
         _programPage = programPage;
         _libraryPage = libraryPage;
+        _loansPage = loansPage;
 
         InitializeComponent();
 
@@ -109,6 +112,12 @@ public partial class MainWindow : Window
         SetActive(LibraryNavButton);
     }
 
+    private void ShowLoans()
+    {
+        PageHost.Content = _loansPage;
+        SetActive(LoansNavButton);
+    }
+
     private void ShowNewReservation()
     {
         PageHost.Content = _newReservationPage;
@@ -157,6 +166,11 @@ public partial class MainWindow : Window
                 ? ActiveBrush
                 : InactiveBrush;
 
+        LoansNavButton.Background =
+            ReferenceEquals(active, LoansNavButton)
+                ? ActiveBrush
+                : InactiveBrush;
+
         NewReservationNavButton.Background =
             ReferenceEquals(active, NewReservationNavButton)
                 ? ActiveBrush
@@ -186,6 +200,9 @@ public partial class MainWindow : Window
 
     private void LibraryNav_Click(object sender, RoutedEventArgs e)
         => ShowLibrary();
+
+    private void LoansNav_Click(object sender, RoutedEventArgs e)
+        => ShowLoans();
 
     private void NewReservationNav_Click(object sender, RoutedEventArgs e)
         => ShowNewReservation();
