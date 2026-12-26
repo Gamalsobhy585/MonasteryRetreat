@@ -19,17 +19,14 @@ public sealed class LoanService : ILoanService
         CancellationToken cancellationToken = default)
     {
         term = (term ?? string.Empty).Trim();
-        if (term.Length == 0)
-            return Array.Empty<BorrowerRow>();
-
         long id = long.TryParse(term, out var parsed) ? parsed : 0;
 
+        // An empty search lists every guest.
         return await _context.Guests.AsNoTracking()
-            .Where(g => g.Id == id || g.NationalId == term ||
+            .Where(g => term == "" || g.Id == id || g.NationalId == term ||
                         g.FullName.Contains(term) || g.Phone.Contains(term))
             .OrderByDescending(g => g.Id == id)
             .ThenBy(g => g.FullName)
-            .Take(30)
             .Select(g => new BorrowerRow(g.Id, g.FullName, g.Phone))
             .ToListAsync(cancellationToken);
     }
@@ -102,7 +99,15 @@ public sealed class LoanService : ILoanService
 
         var search = (bookCodeSearch ?? string.Empty).Trim();
         if (search.Length > 0)
+        {
+            // A code search also reaches loans older than a week.
             query = query.Where(x => x.Book.Code.Contains(search));
+        }
+        else
+        {
+            var from = DateTime.Today.AddDays(-6).ToUniversalTime();
+            query = query.Where(x => x.BorrowedAt >= from);
+        }
 
         return await query
             .OrderByDescending(x => x.BorrowedAt)

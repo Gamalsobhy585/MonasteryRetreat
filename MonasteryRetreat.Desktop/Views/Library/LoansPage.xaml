@@ -21,7 +21,13 @@
                                  TextChanged="GuestSearch_Changed"/>
                         <ComboBox x:Name="GuestBox" Width="380" Margin="10,0,0,0"
                                   Style="{StaticResource FormComboBox}"
-                                  DisplayMemberPath="Label" SelectedValuePath="Id"/>
+                                  DisplayMemberPath="Label" SelectedValuePath="Id" MaxDropDownHeight="320">
+                            <ComboBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ComboBox.ItemsPanel>
+                        </ComboBox>
                     </StackPanel>
                     <Button Content="استعارة" Height="43" Width="130" Background="{StaticResource Brown}" Foreground="White" BorderThickness="0" FontWeight="SemiBold" HorizontalAlignment="Right"
                             Margin="0,14,0,0" Click="Borrow_Click"/>
@@ -30,7 +36,7 @@
 
             <Border Style="{StaticResource Card}">
                 <StackPanel Margin="20,16,20,20">
-                    <TextBlock Text="الكتب المستعارة" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+                    <TextBlock Text="استعارات آخر أسبوع (ابحث بالكود لعرض الأقدم)" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="بحث بكود الكتاب" Style="{StaticResource FieldLabel}"
                                    VerticalAlignment="Center" Margin="0,0,14,0"/>

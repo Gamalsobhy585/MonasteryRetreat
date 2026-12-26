@@ -101,15 +101,30 @@
                         <Border Background="{StaticResource Cream}" Padding="18,12">
                             <TextBlock x:Name="ListTitle" Text="قائمة الكتب" Style="{StaticResource SectionTitle}"/>
                         </Border>
-                        <StackPanel Orientation="Horizontal" Margin="20,16,20,0">
-                            <TextBlock Text="بحث بالكود" Style="{StaticResource FieldLabel}"
-                                       VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <TextBox x:Name="SearchBox" Width="240" Style="{StaticResource FormTextBox}"
-                                     TextChanged="Search_Changed"/>
-                        </StackPanel>
-                        <TextBlock x:Name="EmptyText" Text="لا توجد كتب." Margin="20,15"
+                        <WrapPanel Margin="20,16,20,0">
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="الكود" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="SearchBox" Width="190" Style="{StaticResource FormTextBox}" TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="اسم الكتاب" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="NameSearchBox" Width="190" Style="{StaticResource FormTextBox}" TextChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="المؤلف" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="AuthorFilter" Width="200" Style="{StaticResource FormComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="التصنيف" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="CategoryFilter" Width="200" Style="{StaticResource FormComboBox}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Filter_Changed"/>
+                            </StackPanel>
+                            <Button Content="مسح البحث" Width="110" Height="43" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                                    Background="{StaticResource LightBrown}" Foreground="White" BorderThickness="0"
+                                    Click="ClearFilters_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="EmptyText" Text="ابحث بالكود أو الاسم أو المؤلف أو التصنيف لعرض الكتب." Margin="20,15"
                                    Visibility="Collapsed" Foreground="#6E655B"/>
-                        <DataGrid x:Name="BooksGrid" Margin="18,14,18,20" MinHeight="180" MaxHeight="450"
+                        <DataGrid x:Name="BooksGrid" Margin="18,14,18,20" MinHeight="180"
                                   AutoGenerateColumns="False" IsReadOnly="True"
                                   CanUserAddRows="False" CanUserDeleteRows="False" RowHeight="42"
                                   GridLinesVisibility="Horizontal"
@@ -131,6 +146,15 @@
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
+                            <Button x:Name="PreviousButton" Content="السابق" Width="90" Height="34" IsEnabled="False"
+                                    Background="{StaticResource Brown}" Foreground="White" BorderThickness="0"
+                                    Click="Previous_Click"/>
+                            <TextBlock x:Name="PageText" Width="230" TextAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="NextButton" Content="التالي" Width="90" Height="34" IsEnabled="False"
+                                    Background="{StaticResource Brown}" Foreground="White" BorderThickness="0"
+                                    Click="Next_Click"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>

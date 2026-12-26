@@ -16,7 +16,7 @@
             <Setter Property="Foreground" Value="{StaticResource Brown}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushCustom}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.80"/></Trigger></Style.Triggers>
+            <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}"/>
         </Style>
 
         <Style x:Key="StatCard" TargetType="Border">
