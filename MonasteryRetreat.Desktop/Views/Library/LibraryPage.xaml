@@ -43,7 +43,8 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
                                     <TextBlock Text="المؤلف *" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox x:Name="AuthorBox" MaxLength="200" Style="{StaticResource FormTextBox}"/>
+                                    <ComboBox x:Name="AuthorBox" Style="{StaticResource FormComboBox}"
+                                              DisplayMemberPath="Name" SelectedValuePath="Id"/>
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="التصنيفات * (يمكن اختيار أكثر من تصنيف)"
@@ -65,6 +66,19 @@
                                 <Button Content="حفظ الكتاب" Width="130" Height="43" Background="{StaticResource Brown}" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Click="Save_Click"/>
                                 <Button Content="جديد" Width="130" Height="43" Background="{StaticResource Brown}" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="10,0,0,0" Click="New_Click"/>
                             </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Background="{StaticResource Cream}" Padding="18,12">
+                            <TextBlock Text="إضافة مؤلف" Style="{StaticResource SectionTitle}"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="20,16">
+                            <TextBox x:Name="NewAuthorBox" Width="300" MaxLength="200"
+                                     Style="{StaticResource FormTextBox}"/>
+                            <Button Content="إضافة" Width="130" Height="43" Background="{StaticResource Brown}" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="10,0,0,0" Click="AddAuthor_Click"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>

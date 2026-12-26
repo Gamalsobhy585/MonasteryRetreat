@@ -26,6 +26,7 @@ public partial class LibraryPage : UserControl
         InitializeComponent();
         Loaded += async (_, _) => await RunAsync(async () =>
         {
+            await LoadAuthorsAsync();
             await LoadCategoriesAsync();
             await LoadBooksAsync();
         });
@@ -46,6 +47,13 @@ public partial class LibraryPage : UserControl
         {
             _gate.Release();
         }
+    }
+
+    private async Task LoadAuthorsAsync()
+    {
+        var selected = AuthorBox.SelectedValue;
+        AuthorBox.ItemsSource = await _service.ListAuthorsAsync();
+        AuthorBox.SelectedValue = selected;
     }
 
     private async Task LoadCategoriesAsync()
@@ -76,7 +84,7 @@ public partial class LibraryPage : UserControl
         FormTitle.Text = book is null ? "إضافة كتاب" : "تعديل كتاب";
         CodeBox.Text = book?.Code ?? string.Empty;
         NameBox.Text = book?.Name ?? string.Empty;
-        AuthorBox.Text = book?.Author ?? string.Empty;
+        AuthorBox.SelectedValue = book?.AuthorId;
         foreach (var choice in _choices)
             choice.IsSelected = book?.CategoryIds.Contains(choice.Id) ?? false;
         CategoriesList.Items.Refresh();
@@ -90,7 +98,7 @@ public partial class LibraryPage : UserControl
             await _service.SaveBookAsync(_editingId, new BookInput(
                 CodeBox.Text,
                 NameBox.Text,
-                AuthorBox.Text,
+                AuthorBox.SelectedValue as long?,
                 _choices.Where(x => x.IsSelected).Select(x => x.Id).ToList()));
             ShowForm(null);
             await LoadBooksAsync();
@@ -108,6 +116,16 @@ public partial class LibraryPage : UserControl
         ShowForm(book);
         CodeBox.BringIntoView();
         CodeBox.Focus();
+    }
+
+    private async void AddAuthor_Click(object sender, RoutedEventArgs e)
+    {
+        await RunAsync(async () =>
+        {
+            await _service.AddAuthorAsync(NewAuthorBox.Text);
+            NewAuthorBox.Clear();
+            await LoadAuthorsAsync();
+        });
     }
 
     private async void AddCategory_Click(object sender, RoutedEventArgs e)

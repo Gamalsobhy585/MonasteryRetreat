@@ -27,18 +27,21 @@ public sealed class LibraryServiceTests
         var categories = await service.ListCategoriesAsync();
         Assert.Equal(7, categories.Count);
 
+        await service.AddAuthorAsync("Author");
+        var authorId = Assert.Single(await service.ListAuthorsAsync()).Id;
+
         await service.SaveBookAsync(null, new BookInput(
-            "A-1", "Book", "Author", new[] { categories[0].Id, categories[1].Id }));
+            "A-1", "Book", authorId, new[] { categories[0].Id, categories[1].Id }));
         var book = Assert.Single(await service.ListBooksAsync("A-"));
         Assert.Equal(2, book.CategoryIds.Count);
 
         await service.SaveBookAsync(book.Id, new BookInput(
-            "A-2", "Book", "Author", new[] { categories[2].Id }));
+            "A-2", "Book", authorId, new[] { categories[2].Id }));
         book = Assert.Single(await service.ListBooksAsync("A-2"));
         Assert.Equal(categories[2].Id, Assert.Single(book.CategoryIds));
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.SaveBookAsync(
-            null, new BookInput("A-2", "Other", "Author", new[] { categories[0].Id })));
+            null, new BookInput("A-2", "Other", authorId, new[] { categories[0].Id })));
         Assert.Empty(await service.ListBooksAsync("zzz"));
     }
 }
