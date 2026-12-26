@@ -25,6 +25,7 @@ public sealed class LibraryService : ILibraryService
             query = query.Where(x => x.Code.Contains(search));
 
         var books = await query
+            .Include(x => x.Author)
             .Include(x => x.CategoryLinks)
             .ThenInclude(x => x.Category)
             .OrderBy(x => x.Code)
@@ -35,7 +36,8 @@ public sealed class LibraryService : ILibraryService
             Id = x.Id,
             Code = x.Code,
             Name = x.Name,
-            Author = x.Author,
+            AuthorId = x.AuthorId,
+            Author = x.Author.Name,
             CategoryIds = x.CategoryLinks.Select(l => l.CategoryId).ToList(),
             CategoryNames = string.Join("، ",
                 x.CategoryLinks.OrderBy(l => l.CategoryId).Select(l => l.Category.Name))
@@ -48,15 +50,15 @@ public sealed class LibraryService : ILibraryService
     {
         var code = (input.Code ?? string.Empty).Trim();
         var name = (input.Name ?? string.Empty).Trim();
-        var author = (input.Author ?? string.Empty).Trim();
         var categoryIds = input.CategoryIds.Distinct().ToList();
 
         if (code.Length == 0) throw new ArgumentException("أدخل كود الكتاب.");
         if (name.Length == 0) throw new ArgumentException("أدخل اسم الكتاب.");
-        if (author.Length == 0) throw new ArgumentException("أدخل اسم المؤلف.");
+        if (input.AuthorId is not long authorId)
+            throw new ArgumentException("اختر المؤلف.");
         if (code.Length > 50) throw new ArgumentException("كود الكتاب طويل جدًا.");
-        if (name.Length > 300 || author.Length > 200)
-            throw new ArgumentException("اسم الكتاب أو المؤلف طويل جدًا.");
+        if (name.Length > 300)
+            throw new ArgumentException("اسم الكتاب طويل جدًا.");
         if (categoryIds.Count == 0)
             throw new ArgumentException("اختر تصنيفًا واحدًا على الأقل.");
 
@@ -82,7 +84,7 @@ public sealed class LibraryService : ILibraryService
 
             book.Code = code;
             book.Name = name;
-            book.Author = author;
+            book.AuthorId = authorId;
             book.UpdatedAt = now;
 
             book.CategoryLinks.RemoveAll(l => !categoryIds.Contains(l.CategoryId));
@@ -97,6 +99,38 @@ public sealed class LibraryService : ILibraryService
         finally
         {
             // The context is shared by all pages, so do not keep books tracked.
+            _context.ChangeTracker.Clear();
+        }
+    }
+
+    public async Task<IReadOnlyList<AuthorRow>> ListAuthorsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Authors.AsNoTracking()
+            .OrderBy(x => x.Name)
+            .Select(x => new AuthorRow(x.Id, x.Name))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task AddAuthorAsync(
+        string? name,
+        CancellationToken cancellationToken = default)
+    {
+        name = (name ?? string.Empty).Trim();
+
+        if (name.Length == 0) throw new ArgumentException("أدخل اسم المؤلف.");
+        if (name.Length > 200) throw new ArgumentException("اسم المؤلف طويل جدًا.");
+
+        if (await _context.Authors.AnyAsync(x => x.Name == name, cancellationToken))
+            throw new ArgumentException("هذا المؤلف موجود بالفعل.");
+
+        try
+        {
+            _context.Authors.Add(new Author { Name = name });
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        finally
+        {
             _context.ChangeTracker.Clear();
         }
     }
