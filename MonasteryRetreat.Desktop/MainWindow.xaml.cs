@@ -8,6 +8,7 @@ using MonasteryRetreat.Desktop.Views.Custody;
 using MonasteryRetreat.Desktop.Views.Speakers;
 using MonasteryRetreat.Desktop.Views.Meals;
 using MonasteryRetreat.Desktop.Views.Program;
+using MonasteryRetreat.Desktop.Views.Library;
 
 namespace MonasteryRetreat.Desktop;
 
@@ -31,6 +32,7 @@ public partial class MainWindow : Window
     private readonly SpeakerDistributionPage _speakersPage;
     private readonly MealsPage _mealsPage;
     private readonly RetreatProgramPage _programPage;
+    private readonly LibraryPage _libraryPage;
 
     public MainWindow(
         NewReservationPage newReservationPage,
@@ -40,7 +42,8 @@ public partial class MainWindow : Window
         CustodyPage custodyPage,
         SpeakerDistributionPage speakersPage,
         MealsPage mealsPage,
-        RetreatProgramPage programPage)
+        RetreatProgramPage programPage,
+        LibraryPage libraryPage)
     {
         _newReservationPage = newReservationPage;
         _reservationsPage = reservationsPage;
@@ -50,6 +53,7 @@ public partial class MainWindow : Window
         _speakersPage = speakersPage;
         _mealsPage = mealsPage;
         _programPage = programPage;
+        _libraryPage = libraryPage;
 
         InitializeComponent();
 
@@ -99,6 +103,12 @@ public partial class MainWindow : Window
         SetActive(ProgramNavButton);
     }
 
+    private void ShowLibrary()
+    {
+        PageHost.Content = _libraryPage;
+        SetActive(LibraryNavButton);
+    }
+
     private void ShowNewReservation()
     {
         PageHost.Content = _newReservationPage;
@@ -142,6 +152,11 @@ public partial class MainWindow : Window
                 ? ActiveBrush
                 : InactiveBrush;
 
+        LibraryNavButton.Background =
+            ReferenceEquals(active, LibraryNavButton)
+                ? ActiveBrush
+                : InactiveBrush;
+
         NewReservationNavButton.Background =
             ReferenceEquals(active, NewReservationNavButton)
                 ? ActiveBrush
@@ -168,6 +183,9 @@ public partial class MainWindow : Window
 
     private void ProgramNav_Click(object sender, RoutedEventArgs e)
         => ShowProgram();
+
+    private void LibraryNav_Click(object sender, RoutedEventArgs e)
+        => ShowLibrary();
 
     private void NewReservationNav_Click(object sender, RoutedEventArgs e)
         => ShowNewReservation();

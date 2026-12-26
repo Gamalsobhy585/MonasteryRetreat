@@ -21,6 +21,7 @@
 
         <!-- RIGHT SIDEBAR -->
         <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="16,30">
 
                 <TextBlock Text="⛪"
@@ -128,6 +129,18 @@
                         Margin="0,0,0,8"
                         Click="ProgramNav_Click"/>
 
+                <Button x:Name="LibraryNavButton"
+                        Content="▥  المكتبة"
+                        Height="54"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Style="{StaticResource NavButton}"
+                        Margin="0,0,0,8"
+                        Click="LibraryNav_Click"/>
+
                 <Button x:Name="NewReservationNavButton"
                         Content="＋  حجز جديد"
                         Height="54"
@@ -140,6 +153,7 @@
                         Click="NewReservationNav_Click"/>
 
             </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <!-- CURRENT PAGE -->

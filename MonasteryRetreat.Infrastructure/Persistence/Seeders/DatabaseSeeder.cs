@@ -20,5 +20,9 @@ public static class DatabaseSeeder
         await MonasteryChurchSeeder.SeedAsync(
             context,
             cancellationToken);
+
+        await BookCategorySeeder.SeedAsync(
+            context,
+            cancellationToken);
     }
 }

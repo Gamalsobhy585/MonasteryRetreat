@@ -10,6 +10,7 @@ using MonasteryRetreat.Desktop.Views.Custody;
 using MonasteryRetreat.Desktop.Views.Speakers;
 using MonasteryRetreat.Desktop.Views.Meals;
 using MonasteryRetreat.Desktop.Views.Program;
+using MonasteryRetreat.Desktop.Views.Library;
 
 namespace MonasteryRetreat.Desktop;
 
@@ -61,6 +62,9 @@ public partial class App : System.Windows.Application
             var programPage = new RetreatProgramPage(
                 new RetreatProgramService(db));
 
+            var libraryPage = new LibraryPage(
+                new LibraryService(db));
+
             // Load governorates from SQLite.
             await newReservationPage.LoadGovernoratesAsync(db);
 
@@ -72,7 +76,8 @@ public partial class App : System.Windows.Application
                 custodyPage,
                 speakersPage,
                 mealsPage,
-                programPage);
+                programPage,
+                libraryPage);
 
             window.Closed += (_, _) => db.Dispose();
 
